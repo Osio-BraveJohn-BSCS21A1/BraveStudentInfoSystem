@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Brave's Super High School - Information System</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f8fffe 0%, #e8f5f0 100%);
+            overflow-x: hidden;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: linear-gradient(180deg, #1a4d23 0%, #2c5530 50%, #1a3d1f 100%);
+            box-shadow: 4px 0 20px rgba(0,0,0,0.1);
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-header {
+            padding: 2rem 1.5rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-header h1 {
+            color: white;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .sidebar-header p {
+            color: rgba(255,255,255,0.8);
+            font-size: 0.9rem;
+        }
+
+        .sidebar-nav {
+            padding: 2rem 0;
+        }
+
+        .nav-item {
+            display: block;
+            width: 100%;
+            padding: 1rem 2rem;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 1rem;
+            text-align: left;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-left-color: #4CAF50;
+            transform: translateX(10px);
+        }
+
+        .nav-item.active {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border-left-color: #4CAF50;
+            font-weight: bold;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-item:hover::before {
+            left: 100%;
+        }
+
+        .nav-icon {
+            display: inline-block;
+            width: 20px;
+            margin-right: 1rem;
+            font-size: 1.2rem;
+        }
+
+        /* Mobile menu toggle */
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 1001;
+            background: #2c5530;
+            color: white;
+            border: none;
+            padding: 0.8rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            min-height: 100vh;
+            padding: 2rem;
+            transition: margin-left 0.3s ease;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #2c5530 0%, #4CAF50 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(44, 85, 48, 0.2);
+            text-align: center;
+        }
+
+        .page-header h2 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .page-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .page {
+            display: none;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(30px) scale(0.95); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0) scale(1); 
+            }
+        }
+
+        /* Card Styles */
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            border: 1px solid rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #4CAF50, #2c5530);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .card-header h3 {
+            color: #2c5530;
+            font-size: 1.8rem;
+            margin-left: 1rem;
+            font-weight: 700;
+        }
+
+        .card-icon {
+            background: linear-gradient(135deg, #4CAF50, #2c5530);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        /* Home Page Cards */
+        .welcome-card {
+            text-align: center;
+            background: linear-gradient(135deg, #f8fff8 0%, white 100%);
+        }
+
+        .welcome-card h3 {
+            color: #2c5530;
+            font-size: 2.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .welcome-card p {
+            font-size: 1.2rem;
+            color: #666;
+            line-height: 1.8;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            transform: scale(1);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: scale(1.05);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .announcement-ticker {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 1.2rem;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.5s ease;
+            box-shadow: 0 4px 20px rgba(76, 175, 80, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .announcement-ticker::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(255,255,255,0.05) 10px,
+                rgba(255,255,255,0.05) 20px
+            );
+            animation: shimmer 3s linear infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) translateY(-100%); }
+            100% { transform: translateX(100%) translateY(100%); }
+        }
+
+        /* Student Records Cards */
+        .search-card {
+            text-align: center;
+        }
+
+        .search-container {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .search-box {
+            padding: 1.2rem 1.5rem;
+            padding-right: 70px;
+            font-size: 1.1rem;
+            border: 3px solid #e0e0e0;
+            border-radius: 50px;
+            width: 100%;
+            outline: none;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .search-box:focus {
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 10px rgba(76, 175, 80, 0.1);
+            background: white;
+            transform: scale(1.02);
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .search-btn:hover {
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        .search-btn:active {
+            transform: translateY(-50%) scale(0.95);
+        }
+
+        .table-card {
+            overflow: hidden;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 15px;
+            background: #fafafa;
+            padding: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 1rem;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th {
+            background: linear-gradient(135deg, #2c5530, #4CAF50);
+            color: white;
+            padding: 1.2rem;
+            text-align: left;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.9rem;
+        }
+
+        td {
+            padding: 1.2rem;
+            border-bottom: 1px solid #f0f0f0;
+            transition: all 0.3s ease;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        tr:hover {
+            background: linear-gradient(135deg, #e8f5e8, #f0f8f0);
+            transform: scale(1.01);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .student-id {
+            font-weight: bold;
+            color: #2c5530;
+        }
+
+        .student-grade {
+            background: #4CAF50;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+            font-style: italic;
+            font-size: 1.1rem;
+        }
+
+        /* Contact Form Cards */
+        .form-card {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.8rem;
+            color: #2c5530;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 1.2rem;
+            border: 3px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            outline: none;
+            background: #fafafa;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 5px rgba(76, 175, 80, 0.1);
+            background: white;
+            transform: translateY(-2px);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        .error {
+            color: #e74c3c;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            display: none;
+            background: #ffebee;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            padding: 1.2rem 2.5rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            color: #155724;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-top: 1.5rem;
+            display: none;
+            text-align: center;
+            border-left: 4px solid #28a745;
+            font-weight: bold;
+        }
+
+        /* Chart container */
+        .chart-container {
+            position: relative;
+            height: 350px;
+            width: 100%;
+            margin: 1rem 0;
+        }
+
+        /* Dashboard specific styling */
+        .dashboard-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .dashboard-list li {
+            background: #f8f9fa;
+            margin: 0.5rem 0;
+            padding: 1rem;
+            border-radius: 10px;
+            border-left: 4px solid #4CAF50;
+            transition: all 0.3s ease;
+        }
+
+        .dashboard-list li:hover {
+            background: #e8f5e8;
+            transform: translateX(5px);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .sidebar-overlay.show {
+                display: block;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .page-header h2 {
+                font-size: 2rem;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-header {
+                padding: 1.5rem;
+            }
+
+            .page-header h2 {
+                font-size: 1.8rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+
+            .card-header h3 {
+                font-size: 1.5rem;
+            }
+
+            .welcome-card h3 {
+                font-size: 1.8rem;
+            }
+
+            table {
+                font-size: 0.9rem;
+            }
+
+            th, td {
+                padding: 1rem 0.8rem;
+            }
+
+            .chart-container {
+                height: 300px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 0.5rem;
+            }
+
+            .card {
+                padding: 1rem;
+                border-radius: 15px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-header {
+                padding: 1rem;
+            }
+
+            .page-header h2 {
+                font-size: 1.5rem;
+            }
+
+            .sidebar {
+                width: 250px;
+            }
+
+            .card-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .card-header h3 {
+                margin-left: 0;
+                margin-top: 1rem;
+            }
+
+            .chart-container {
+                height: 250px;
+            }
+        }
+
+        /* Loading animation */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .loading {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile menu toggle -->
+    <button class="menu-toggle" onclick="toggleSidebar()">
+        <span id="menuIcon">☰</span>
+    </button>
+
+    <!-- Sidebar overlay for mobile -->
+    <div class="sidebar-overlay" onclick="closeSidebar()"></div>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h1>🎓</h1>
+            <h1>Brave's Super High School</h1>
+            <p>Excellence in Education Since 1985</p>
+        </div>
+        <nav class="sidebar-nav">
+            <button type="button" class="nav-item active" data-target="home">
+                <span class="nav-icon">🏠</span>
+                Home
+            </button>
+            <button type="button" class="nav-item" data-target="dashboard">
+                <span class="nav-icon">📊</span>
+                Dashboard
+            </button>
+            <button type="button" class="nav-item" data-target="students">
+                <span class="nav-icon">👥</span>
+                Student Records
+            </button>
+            <button type="button" class="nav-item" data-target="contact">
+                <span class="nav-icon">📧</span>
+                Contact Us
+            </button>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Home Page -->
+        <div id="home" class="page active">
+            <div class="page-header">
+                <h2>🏠 Welcome Home</h2>
+                <p>Your gateway to academic excellence and school community</p>
+            </div>
+
+            <div class="card welcome-card">
+                <div class="card-header">
+                    <div class="card-icon">🌟</div>
+                    <h3>Welcome to Brave's Super High School</h3>
+                </div>
+                <p>We are committed to providing quality education and fostering the growth of young minds. Our school has been a beacon of learning and excellence for over three decades, shaping future leaders and innovators.</p>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number">1,200+</div>
+                        <div class="stat-label">Students</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">85</div>
+                        <div class="stat-label">Teachers</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">38</div>
+                        <div class="stat-label">Years of Excellence</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">95%</div>
+                        <div class="stat-label">Graduation Rate</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">📢</div>
+                    <h3>School Announcements</h3>
+                </div>
+                <div class="announcement-ticker" id="announcementTicker">
+                    📚 Enrollment is open until June 30!
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Page -->
+        <div id="dashboard" class="page">
+            <div class="page-header">
+                <h2>📊 Dashboard</h2>
+                <p>Quick overview of school performance and activities</p>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">📈</div>
+                    <h3>Key Performance Indicators</h3>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number">92%</div>
+                        <div class="stat-label">Attendance Rate</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">88%</div>
+                        <div class="stat-label">Average Score</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">15</div>
+                        <div class="stat-label">Clubs & Orgs</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">12</div>
+                        <div class="stat-label">Upcoming Events</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">📊</div>
+                    <h3>Student Population by Grade</h3>
+                </div>
+                <div class="chart-container">
+                    <canvas id="gradeChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">🥧</div>
+                    <h3>Gender Distribution</h3>
+                </div>
+                <div class="chart-container">
+                    <canvas id="genderChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">📉</div>
+                    <h3>Average Scores Trend</h3>
+                </div>
+                <div class="chart-container">
+                    <canvas id="scoreChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">📰</div>
+                    <h3>Recent Announcements</h3>
+                </div>
+                <ul class="dashboard-list">
+                    <li>👨‍👩‍👧‍👦 Parent-Teacher meeting this Friday at 3 PM</li>
+                    <li>🏆 Science Fair starts next Monday</li>
+                    <li>🎭 Drama Club auditions Thursday after class</li>
+                    <li>💻 New computer lab inaugurated</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Student Records Page -->
+        <div id="students" class="page">
+            <div class="page-header">
+                <h2>👥 Student Records</h2>
+                <p>Search and view student information across all grade levels</p>
+            </div>
+
+            <div class="card search-card">
+                <div class="card-header">
+                    <div class="card-icon">🔍</div>
+                    <h3>Search Students</h3>
+                </div>
+                <div class="search-container">
+                    <input type="text" class="search-box" id="studentSearch" placeholder="Search by Student ID or Name...">
+                    <button type="button" class="search-btn" id="searchBtn" onclick="performSearch()">
+                        🔍
+                    </button>
+                </div>
+            </div>
+
+            <div class="card table-card">
+                <div class="card-header">
+                    <div class="card-icon">📊</div>
+                    <h3>Student Directory</h3>
+                </div>
+                <div class="table-container">
+                    <table id="studentTable">
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Full Name</th>
+                                <th>Grade Level</th>
+                                <th>Section</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentTableBody">
+                            <!-- Student data will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                    <div id="noResults" class="no-results" style="display: none;">
+                        🔍 No students found matching your search criteria.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Page -->
+        <div id="contact" class="page">
+            <div class="page-header">
+                <h2>📧 Contact Us</h2>
+                <p>Get in touch with our school administration team</p>
+            </div>
+
+            <div class="card form-card">
+                <div class="card-header">
+                    <div class="card-icon">✉️</div>
+                    <h3>Send us a Message</h3>
+                </div>
+                <form id="contactForm">
+                    <div class="form-group">
+                        <label for="name">Full Name *</label>
+                        <input type="text" id="name" name="name" required placeholder="Enter your full name">
+                        <div class="error" id="nameError">Please enter your full name.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email Address *</label>
+                        <input type="email" id="email" name="email" required placeholder="your.email@example.com">
+                        <div class="error" id="emailError">Please enter a valid email address.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="message">Message *</label>
+                        <textarea id="message" name="message" required placeholder="Please enter your message here..."></textarea>
+                        <div class="error" id="messageError">Please enter your message.</div>
+                    </div>
+
+                    <button type="submit" class="submit-btn">Send Message</button>
+                    <div class="success-message" id="successMessage">
+                        ✅ Thank you! Your message has been sent successfully. We'll get back to you soon.
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // ---------- DATA ----------
+        const students = [
+            { id: 'S001', name: 'Maria Santos', grade: '9', section: 'A' },
+            { id: 'S002', name: 'John Rodriguez', grade: '10', section: 'B' },
+            { id: 'S003', name: 'Sarah Johnson', grade: '11', section: 'A' },
+            { id: 'S004', name: 'Michael Chen', grade: '9', section: 'C' },
+            { id: 'S005', name: 'Lisa Garcia', grade: '12', section: 'A' },
+            { id: 'S006', name: 'David Kim', grade: '10', section: 'A' },
+            { id: 'S007', name: 'Emma Wilson', grade: '11', section: 'B' },
+            { id: 'S008', name: 'Carlos Martinez', grade: '9', section: 'B' },
+            { id: 'S009', name: 'Anna Lee', grade: '12', section: 'C' },
+            { id: 'S010', name: 'James Thompson', grade: '10', section: 'C' },
+            { id: 'S011', name: 'Sophie Brown', grade: '11', section: 'C' },
+            { id: 'S012', name: 'Ryan Davis', grade: '12', section: 'B' },
+            { id: 'S013', name: 'Emily Zhang', grade: '9', section: 'A' },
+            { id: 'S014', name: 'Marcus Williams', grade: '10', section: 'B' },
+            { id: 'S015', name: 'Isabella Cruz', grade: '11', section: 'A' }
+        ];
+
+        const announcements = [
+            "📚 Enrollment is open until June 30!",
+            "👨‍👩‍👧‍👦 Parent-Teacher meeting on Friday!",
+            "🏆 Science Fair competition next month!",
+            "📝 Final exams schedule posted on bulletin board",
+            "🎭 Drama club auditions this Thursday",
+            "🏃‍♂️ Sports day preparations underway",
+            "📖 Library extends hours during exam week",
+            "🎨 Art exhibition showcasing student work",
+            "💻 New computer lab equipment installed",
+            "🌱 Environmental club tree planting event"
+        ];
+
+        let currentAnnouncementIndex = 0;
+        let chartsInitialized = false;
+
+        // ---------- OBSERVER (for stats) ----------
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && entry.target.classList.contains('stats-grid')) {
+                    animateStats();
+                    observer.unobserve(entry.target);
+                }
+            });
+        });
+
+        // ---------- CHART INITIALIZATION ----------
+        function initializeCharts() {
+            if (chartsInitialized) return;
+            
+            // Grade Chart
+            const gradeCtx = document.getElementById('gradeChart');
+            if (gradeCtx) {
+                new Chart(gradeCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'],
+                        datasets: [{
+                            label: 'Number of Students',
+                            data: [320, 310, 295, 275],
+                            backgroundColor: [
+                                'rgba(76, 175, 80, 0.8)',
+                                'rgba(33, 150, 243, 0.8)',
+                                'rgba(255, 193, 7, 0.8)',
+                                'rgba(156, 39, 176, 0.8)'
+                            ],
+                            borderColor: [
+                                'rgba(76, 175, 80, 1)',
+                                'rgba(33, 150, 243, 1)',
+                                'rgba(255, 193, 7, 1)',
+                                'rgba(156, 39, 176, 1)'
+                            ],
+                            borderWidth: 2,
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'top'
+                            },
+                            title: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0,0,0,0.1)'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Gender Chart
+            const genderCtx = document.getElementById('genderChart');
+            if (genderCtx) {
+                new Chart(genderCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Male Students', 'Female Students'],
+                        datasets: [{
+                            data: [580, 620],
+                            backgroundColor: [
+                                'rgba(33, 150, 243, 0.8)',
+                                'rgba(233, 30, 99, 0.8)'
+                            ],
+                            borderColor: [
+                                'rgba(33, 150, 243, 1)',
+                                'rgba(233, 30, 99, 1)'
+                            ],
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    padding: 20,
+                                    font: {
+                                        size: 12
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Score Trend Chart
+            const scoreCtx = document.getElementById('scoreChart');
+            if (scoreCtx) {
+                new Chart(scoreCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['January', 'February', 'March', 'April', 'May', 'June'],
+                        datasets: [{
+                            label: 'Average Score (%)',
+                            data: [82, 85, 87, 90, 88, 91],
+                            borderColor: 'rgba(76, 175, 80, 1)',
+                            backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: 'rgba(76, 175, 80, 1)',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                min: 75,
+                                max: 95,
+                                grid: {
+                                    color: 'rgba(0,0,0,0.1)'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            chartsInitialized = true;
+        }
+
+        // ---------- SIDEBAR ----------
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.querySelector('.sidebar-overlay');
+            const menuIcon = document.getElementById('menuIcon');
+
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('show');
+
+            menuIcon.textContent = sidebar.classList.contains('open') ? '✕' : '☰';
+        }
+
+        function closeSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.querySelector('.sidebar-overlay');
+            const menuIcon = document.getElementById('menuIcon');
+
+            sidebar.classList.remove('open');
+            overlay.classList.remove('show');
+            menuIcon.textContent = '☰';
+        }
+
+        // ---------- PAGE NAVIGATION ----------
+        function showPage(arg1, arg2) {
+            let btn = null;
+            let pageId = null;
+
+            if (typeof arg1 === 'string') {
+                pageId = arg1;
+                btn = document.querySelector(`.nav-item[data-target="${pageId}"]`);
+            } else if (arg1 && arg1.nodeType === 1) {
+                btn = arg1;
+                pageId = arg2;
+            } else {
+                return;
+            }
+
+            if (!pageId) return;
+
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+            const page = document.getElementById(pageId);
+            if (page) page.classList.add('active');
+
+            if (btn && btn.classList) btn.classList.add('active');
+
+            // Initialize charts when dashboard is shown
+            if (pageId === 'dashboard') {
+                setTimeout(() => {
+                    initializeCharts();
+                }, 100);
+            }
+
+            if (window.innerWidth <= 1024) closeSidebar();
+        }
+
+        // ---------- STUDENT TABLE ----------
+        function initializeStudentTable() {
+            const tbody = document.getElementById('studentTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            students.forEach(student => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><span class="student-id">${student.id}</span></td>
+                    <td>${student.name}</td>
+                    <td><span class="student-grade">Grade ${student.grade}</span></td>
+                    <td>${student.section}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // ---------- SEARCH ----------
+        function searchStudents() {
+            const input = document.getElementById('studentSearch');
+            if (!input) return;
+            const searchTerm = input.value.toLowerCase();
+            const tbody = document.getElementById('studentTableBody');
+            const noResults = document.getElementById('noResults');
+
+            tbody.innerHTML = '';
+
+            const filtered = students.filter(s =>
+                s.id.toLowerCase().includes(searchTerm) ||
+                s.name.toLowerCase().includes(searchTerm)
+            );
+
+            if (filtered.length === 0 && searchTerm.trim() !== '') {
+                noResults.style.display = 'block';
+            } else {
+                noResults.style.display = 'none';
+                const toShow = searchTerm.trim() === '' ? students : filtered;
+                toShow.forEach((student, index) => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><span class="student-id">${student.id}</span></td>
+                        <td>${student.name}</td>
+                        <td><span class="student-grade">Grade ${student.grade}</span></td>
+                        <td>${student.section}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+        }
+
+        // Search button click function
+        function performSearch() {
+            const searchBtn = document.getElementById('searchBtn');
+            const input = document.getElementById('studentSearch');
+            
+            // Add click animation
+            searchBtn.style.transform = 'translateY(-50%) scale(0.9)';
+            setTimeout(() => {
+                searchBtn.style.transform = 'translateY(-50%) scale(1)';
+            }, 150);
+
+            // Perform search
+            searchStudents();
+            
+            // Focus back to input for better UX
+            if (input) input.focus();
+        }
+
+        // ---------- ANNOUNCEMENTS ----------
+        function rotateAnnouncements() {
+            const ticker = document.getElementById('announcementTicker');
+            if (!ticker) return;
+
+            ticker.style.opacity = '0';
+            ticker.style.transform = 'translateY(-20px)';
+
+            setTimeout(() => {
+                currentAnnouncementIndex = (currentAnnouncementIndex + 1) % announcements.length;
+                ticker.textContent = announcements[currentAnnouncementIndex];
+                ticker.style.opacity = '1';
+                ticker.style.transform = 'translateY(0)';
+            }, 300);
+        }
+
+        // ---------- CONTACT FORM VALIDATION ----------
+        function validateForm() {
+            const name = (document.getElementById('name') || {}).value?.trim() || '';
+            const email = (document.getElementById('email') || {}).value?.trim() || '';
+            const message = (document.getElementById('message') || {}).value?.trim() || '';
+            let isValid = true;
+
+            document.querySelectorAll('.error').forEach(e => e.style.display = 'none');
+
+            if (name.length < 2) {
+                const el = document.getElementById('nameError');
+                if (el) el.style.display = 'block';
+                isValid = false;
+            }
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                const el = document.getElementById('emailError');
+                if (el) el.style.display = 'block';
+                isValid = false;
+            }
+
+            if (message.length < 10) {
+                const el = document.getElementById('messageError');
+                if (el) {
+                    el.textContent = 'Message must be at least 10 characters long.';
+                    el.style.display = 'block';
+                }
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        // ---------- STATS ANIMATION ----------
+        function animateStats() {
+            const statNumbers = document.querySelectorAll('.stat-number');
+            const targets = [1200, 85, 38, 95];
+
+            statNumbers.forEach((stat, index) => {
+                let current = 0;
+                const target = targets[index] || 0;
+                const increment = Math.max(1, Math.floor(target / 50));
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(timer);
+                    }
+                    stat.textContent = Math.floor(current) + (index === 3 ? '%' : index === 0 ? '+' : '');
+                }, 50);
+            });
+        }
+
+        // ---------- SWIPE & KEY ----------
+        let touchStartX = 0, touchEndX = 0;
+        function handleSwipe() {
+            if (touchEndX < touchStartX - 50) closeSidebar();
+            if (touchEndX > touchStartX + 50 && touchStartX < 20) toggleSidebar();
+        }
+
+        // ---------- BOOTSTRAP: single DOMContentLoaded ----------
+        document.addEventListener('DOMContentLoaded', function () {
+            // Wire nav buttons
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const pageId = this.dataset.target;
+                    if (pageId) showPage(this, pageId);
+                });
+            });
+
+            // Init student table
+            initializeStudentTable();
+
+            // Search with debounce and Enter key support
+            const searchBox = document.getElementById('studentSearch');
+            if (searchBox) {
+                let debounce;
+                
+                // Real-time search as user types
+                searchBox.addEventListener('input', () => {
+                    clearTimeout(debounce);
+                    debounce = setTimeout(searchStudents, 300);
+                });
+
+                // Enter key to search
+                searchBox.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        performSearch();
+                    }
+                });
+            }
+
+            // Announcement rotation
+            setInterval(rotateAnnouncements, 4000);
+
+            // Contact form submit
+            const contactForm = document.getElementById('contactForm');
+            if (contactForm) {
+                contactForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    if (validateForm()) {
+                        const successMessage = document.getElementById('successMessage');
+                        successMessage.style.display = 'block';
+                        successMessage.style.opacity = '0';
+                        successMessage.style.transform = 'translateY(20px)';
+                        setTimeout(() => {
+                            successMessage.style.opacity = '1';
+                            successMessage.style.transform = 'translateY(0)';
+                        }, 100);
+                        this.reset();
+                        setTimeout(() => {
+                            successMessage.style.opacity = '0';
+                            successMessage.style.transform = 'translateY(-20px)';
+                            setTimeout(() => successMessage.style.display = 'none', 300);
+                        }, 6000);
+                    }
+                });
+            }
+
+            // Window resize behavior
+            window.addEventListener('resize', () => {
+                if (window.innerWidth > 1024) closeSidebar();
+            });
+
+            // Card entrance animations
+            const cards = document.querySelectorAll('.card');
+            cards.forEach((card, i) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(30px)';
+                setTimeout(() => {
+                    card.style.transition = 'all 0.6s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, i * 200);
+            });
+
+            // Smooth scroll
+            document.documentElement.style.scrollBehavior = 'smooth';
+
+            // Hover micro-animations
+            const interactive = document.querySelectorAll('.nav-item, .submit-btn, .search-box');
+            interactive.forEach(el => {
+                el.addEventListener('mouseenter', function () {
+                    this.style.transform = this.style.transform || 'scale(1.02)';
+                });
+                el.addEventListener('mouseleave', function () {
+                    this.style.transform = '';
+                });
+            });
+
+            // Observe stats for animation
+            const statsGrid = document.querySelector('.stats-grid');
+            if (statsGrid) observer.observe(statsGrid);
+        });
+
+        // Key and touch listeners (global)
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') closeSidebar();
+        });
+
+        document.addEventListener('touchstart', function (e) {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', function (e) {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+    </script>
+</body>
+</html>
